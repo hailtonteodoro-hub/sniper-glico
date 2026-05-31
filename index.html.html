@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protocolo SNIPER GLICO — Controle Real da Glicemia</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --azul: #0B1F2A;
+      --azul2: #0e2a38;
+      --verde: #1FBF75;
+      --verde-esc: #14924f;
+      --verde-claro: #e8f5ee;
+      --dourado: #F5C518;
+      --branco: #ffffff;
+      --cinza: #f4f6f4;
+      --cinza-texto: #444;
+      --vermelho: #e74c3c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Lato', sans-serif; background: var(--azul); color: var(--branco); overflow-x: hidden; }
+
+    /* ── TOPO ── */
+    .topo-aviso {
+      background: var(--verde);
+      text-align: center;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--azul);
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(135deg, #0B1F2A 0%, #0e3042 50%, #0B1F2A 100%);
+      padding: 60px 20px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(31,191,117,0.12) 0%, transparent 70%);
+    }
+    .hero-inner { max-width: 860px; margin: 0 auto; position: relative; }
+    .badge-topo {
+      display: inline-block;
+      background: rgba(31,191,117,0.15);
+      border: 1px solid var(--verde);
+      color: var(--verde);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 6px 18px;
+      border-radius: 50px;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+    }
+    .hero h1 {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(36px, 7vw, 72px);
+      font-weight: 700;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+    .hero h1 span { color: var(--verde); }
+    .hero .subtitulo {
+      font-size: clamp(16px, 3vw, 22px);
+      color: rgba(255,255,255,0.8);
+      margin-bottom: 30px;
+      font-weight: 300;
+    }
+    .hero .subtitulo strong { color: var(--verde); font-weight: 700; }
+
+    .hero-destaque {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(31,191,117,0.3);
+      border-radius: 12px;
+      padding: 24px 30px;
+      margin: 30px auto;
+      max-width: 680px;
+      font-size: 18px;
+      font-weight: 700;
+      font-style: italic;
+      color: var(--branco);
+      line-height: 1.5;
+    }
+    .hero-destaque em { color: var(--verde); font-style: normal; }
+
+    .glicose-numero {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--azul2);
+      border: 2px solid var(--verde);
+      border-radius: 12px;
+      padding: 12px 24px;
+      margin: 20px auto;
+      font-family: 'Oswald', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .glicose-numero .de { color: var(--vermelho); }
+    .glicose-numero .seta { color: var(--dourado); }
+    .glicose-numero .para { color: var(--verde); }
+
+    /* ── CTA BUTTON ── */
+    .cta-btn {
+      display: inline-block;
+      background: var(--verde);
+      color: var(--azul);
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 700;
+      text-decoration: none;
+      padding: 20px 50px;
+      border-radius: 8px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      box-shadow: 0 8px 30px rgba(31,191,117,0.4);
+      margin: 10px auto;
+      display: block;
+      max-width: 480px;
+      text-align: center;
+    }
+    .cta-btn:hover { background: #25e08a; transform: translateY(-2px); box-shadow: 0 12px 40px rgba(31,191,117,0.5); }
+    .cta-btn.grande { padding: 24px 60px; font-size: clamp(20px, 3.5vw, 28px); }
+    .cta-sub { font-size: 13px; color: rgba(255,255,255,0.6); margin-top: 10px; text-align: center; }
+
+    /* ── SEÇÕES ── */
+    section { padding: 70px 20px; }
+    .container { max-width: 880px; margin: 0 auto; }
+    .sec-titulo {
+      font-family: 'Oswald', sans-serif;
+      font-size: clamp(26px, 5vw, 42px);
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+    .sec-titulo span { color: var(--verde); }
+    .sec-sub { text-align: center; color: rgba(255,255,255,0.7); font-size: 16px; margin-bottom: 50px; }
+    .linha-verde { width: 60px; height: 3px; background: var(--verde); margin: 16px auto 40px; border-radius: 2px; }
+
+    /* ── QUEM É ── */
+    .quem-e { background: var(--azul2); }
+    .dor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+    .dor-item {
+      background: rgba(231,76,60,0.1);
+      border: 1px solid rgba(231,76,60,0.3);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-size: 15px;
+      color: rgba(255,255,255,0.85);
+      line-height: 1.5;
+    }
+    .dor-item::before { content: '✗ '; color: var(--vermelho); font-weight: 700; font-size: 18px; }
+
+    /* ── COMO FUNCIONA ── */
+    .como { background: #0a1a24; }
+    .passos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    .passo {
+      background: rgba(31,191,117,0.05);
+      border: 1px solid rgba(31,191,117,0.2);
+      border-radius: 12px;
+      padding: 28px 22px;
+      text-align: center;
+      transition: border-color 0.3s;
+    }
+    .passo:hover { border-color: var(--verde); }
+    .passo .num {
+      font-family: 'Oswald', sans-serif;
+      font-size: 48px;
+      font-weight: 700;
+      color: var(--verde);
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+    .passo h3 { font-family: 'Oswald', sans-serif; font-size: 18px; margin-bottom: 10px; color: var(--branco); }
+    .passo p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+    /* ── O QUE VOCÊ RECEBE ── */
+    .recebe { background: var(--azul); }
+    .recebe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .recebe-item {
+      background: var(--azul2);
+      border: 1px solid rgba(31,191,117,0.25);
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .recebe-icon { font-size: 30px; flex-shrink: 0; }
+    .recebe-item h4 { font-family: 'Oswald', sans-serif; font-size: 16px; color: var(--verde); margin-bottom: 6px; }
+    .recebe-item p { font-size: 13px; color: rgba(255,255,255,0.65); line-height: 1.5; }
+    .bonus-tag {
+      display: inline-block;
+      background: var(--dourado);
+      color: var(--azul);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    /* ── BENEFÍCIOS ── */
+    .beneficios { background: var(--azul2); }
+    .ben-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .ben-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(255,255,255,0.03);
+      border-radius: 8px;
+    }
+    .ben-item .check { color: var(--verde); font-size: 20px; flex-shrink: 0; }
+    .ben-item p { font-size: 14px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+
+    /* ── DEPOIMENTOS ── */
+    .depos { background: #0a1a24; }
+    .depos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+    .depo {
+      background: var(--azul2);
+      border-radius: 12px;
+      padding: 28px;
+      border-left: 4px solid var(--verde);
+    }
+    .depo .estrelas { color: var(--dourado); font-size: 18px; margin-bottom: 14px; }
+    .depo .texto { font-size: 15px; color: rgba(255,255,255,0.85); line-height: 1.6; font-style: italic; margin-bottom: 18px; }
+    .depo .autor { font-weight: 700; color: var(--verde); font-size: 14px; }
+    .depo .local { color: rgba(255,255,255,0.4); font-size: 12px; }
+
+    /* ── PARA QUEM É ── */
+    .para-quem { background: var(--azul); }
+    .pq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .pq-item {
+      background: var(--verde-claro);
+      color: var(--azul);
+      border-radius: 10px;
+      padding: 20px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .pq-item::before { content: '✓ '; color: var(--verde-esc); }
+
+    /* ── GARANTIA ── */
+    .garantia {
+      background: var(--azul2);
+      text-align: center;
+    }
+    .garantia-box {
+      max-width: 600px;
+      margin: 0 auto;
+      border: 2px solid var(--dourado);
+      border-radius: 16px;
+      padding: 40px;
+    }
+    .garantia-box .ico { font-size: 64px; margin-bottom: 20px; }
+    .garantia-box h3 { font-family: 'Oswald', sans-serif; font-size: 28px; color: var(--dourado); margin-bottom: 14px; }
+    .garantia-box p { font-size: 15px; color: rgba(255,255,255,0.8); line-height: 1.7; }
+
+    /* ── PREÇO ── */
+    .preco-section { background: var(--azul); text-align: center; }
+    .preco-box {
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--azul2);
+      border: 2px solid var(--verde);
+      border-radius: 16px;
+      padding: 40px;
+    }
+    .preco-box .de { font-size: 18px; color: rgba(255,255,255,0.4); text-decoration: line-through; }
+    .preco-box .por { font-size: 14px; color: rgba(255,255,255,0.6); margin: 4px 0; }
+    .preco-box .valor { font-family: 'Oswald', sans-serif; font-size: 64px; font-weight: 700; color: var(--verde); line-height: 1; }
+    .preco-box .centavos { font-size: 28px; vertical-align: top; margin-top: 10px; display: inline-block; }
+    .preco-box .moeda { font-size: 28px; }
+    .preco-box .parcel { font-size: 14px; color: rgba(255,255,255,0.5); margin-top: 8px; }
+    .selos { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-top: 24px; }
+    .selo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+    }
+    .selo span { font-size: 20px; }
+
+    /* ── FAQ ── */
+    .faq { background: var(--azul2); }
+    .faq-item { border-bottom: 1px solid rgba(255,255,255,0.08); padding: 20px 0; }
+    .faq-item h4 { font-family: 'Oswald', sans-serif; font-size: 17px; color: var(--verde); margin-bottom: 10px; }
+    .faq-item p { font-size: 14px; color: rgba(255,255,255,0.65); line-height: 1.6; }
+
+    /* ── CTA FINAL ── */
+    .cta-final {
+      background: linear-gradient(135deg, var(--verde-esc), var(--verde));
+      text-align: center;
+      padding: 70px 20px;
+    }
+    .cta-final h2 { font-family: 'Oswald', sans-serif; font-size: clamp(28px, 5vw, 48px); color: var(--azul); margin-bottom: 16px; text-transform: uppercase; }
+    .cta-final p { color: rgba(14,42,56,0.8); font-size: 18px; margin-bottom: 36px; max-width: 600px; margin-left: auto; margin-right: auto; }
+    .cta-final .cta-btn { background: var(--azul); color: var(--verde); max-width: 520px; }
+    .cta-final .cta-btn:hover { background: #0e2a38; }
+
+    /* ── RODAPÉ ── */
+    footer {
+      background: #060f14;
+      text-align: center;
+      padding: 40px 20px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.3);
+      line-height: 1.8;
+    }
+    footer a { color: rgba(255,255,255,0.4); text-decoration: none; }
+    footer a:hover { color: var(--verde); }
+
+    /* ── STICKY CTA MOBILE ── */
+    .sticky-cta {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--azul);
+      border-top: 2px solid var(--verde);
+      padding: 12px 20px;
+      display: none;
+      z-index: 999;
+    }
+    .sticky-cta a { display: block; background: var(--verde); color: var(--azul); text-align: center; padding: 14px; border-radius: 8px; font-family: 'Oswald', sans-serif; font-size: 18px; font-weight: 700; text-decoration: none; text-transform: uppercase; }
+    @media (max-width: 600px) { .sticky-cta { display: block; } body { padding-bottom: 80px; } }
+
+    /* ── NÚMERO ANIMADO ── */
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    .glicose-numero { animation: pulse 3s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+
+<!-- TOPO AVISO -->
+<div class="topo-aviso">
+  🔒 Compra 100% Segura pela Hotmart &nbsp;|&nbsp; Acesso Imediato &nbsp;|&nbsp; 7 Dias de Garantia
+</div>
+
+<!-- ════ HERO ════ -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="badge-topo">Protocolo Estratégico de Controle Glicêmico</div>
+
+    <h1>SNIPER<br/><span>GLICO</span></h1>
+    <p class="subtitulo">O método que ajudou a baixar a glicose de níveis perigosos para<br/><strong>menos de 99 mg/dL — em poucos dias</strong></p>
+
+    <div class="glicose-numero">
+      <span class="de">180+ mg/dL</span>
+      <span class="seta">⟶</span>
+      <span class="para">99 mg/dL ✓</span>
+    </div>
+
+    <div class="hero-destaque">
+      "Fazer tudo certo, seguir regras, tomar remédio…<br/>
+      e a <em>glicemia continuar descontrolada.</em><br/>
+      Isso tem nome: falta de método."
+    </div>
+
+    <a href="https://pay.hotmart.com/V106070549S" class="cta-btn grande">
+      ✅ QUERO O PROTOCOLO AGORA
+    </a>
+    <p class="cta-sub">🔒 Compra 100% Segura · Acesso Imediato · 7 Dias de Garantia</p>
+  </div>
+</section>
+
+<!-- ════ VOCÊ SE IDENTIFICA? ════ -->
+<section class="quem-e">
+  <div class="container">
+    <h2 class="sec-titulo">Você <span>Se Identifica</span> com Alguma Dessas Situações?</h2>
+    <div class="linha-verde"></div>
+    <div class="dor-grid">
+      <div class="dor-item">Minha glicemia sobe mesmo quando eu me cuido e sigo as recomendações</div>
+      <div class="dor-item">Me sinto cansado(a) sem energia, mesmo dormindo bem</div>
+      <div class="dor-item">Tenho compulsão por doces e não consigo controlar a vontade</div>
+      <div class="dor-item">Vivo com medo dos exames e dos resultados altos</div>
+      <div class="dor-item">Estou tomando remédio mas a glicemia ainda não normaliza</div>
+      <div class="dor-item">Não sei o que comer sem fazer a glicemia subir</div>
+    </div>
+    <div style="text-align:center; margin-top: 40px; font-size: 18px; color: var(--verde); font-weight: 700;">
+      Se você marcou pelo menos uma, o Protocolo SNIPER GLICO foi feito para você.
+    </div>
+  </div>
+</section>
+
+<!-- ════ COMO FUNCIONA ════ -->
+<section class="como">
+  <div class="container">
+    <h2 class="sec-titulo">Como o <span>Método Funciona</span></h2>
+    <p class="sec-sub">5 pilares estratégicos que atacam a raiz do problema — não os sintomas</p>
+    <div class="passos-grid">
+      <div class="passo">
+        <div class="num">01</div>
+        <h3>Alimentação Estratégica</h3>
+        <p>O prato ideal, os alimentos proibidos e os aliados — com a ordem exata para minimizar o pico glicêmico.</p>
+      </div>
+      <div class="passo">
+        <div class="num">02</div>
+        <h3>Método do Horário</h3>
+        <p>Quando você come é tão importante quanto o quê. A janela alimentar certa faz o corpo trabalhar a seu favor.</p>
+      </div>
+      <div class="passo">
+        <div class="num">03</div>
+        <h3>Ritual Pré-Refeição</h3>
+        <p>5 minutos antes de comer que reduzem o pico glicêmico em até 20%. Simples e comprovado.</p>
+      </div>
+      <div class="passo">
+        <div class="num">04</div>
+        <h3>Movimento Estratégico</h3>
+        <p>10 minutos após as refeições que drenam o excesso de glicose sem precisar de academia.</p>
+      </div>
+      <div class="passo">
+        <div class="num">05</div>
+        <h3>Monitoramento Preciso</h3>
+        <p>Como medir, interpretar e ajustar. Os números são seus aliados — aprenda a usá-los.</p>
+      </div>
+      <div class="passo">
+        <div class="num">06</div>
+        <h3>Sono e Recuperação</h3>
+        <p>Uma noite mal dormida pode elevar sua glicemia como um pré-diabético. Saiba como proteger o sono.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ O QUE VOCÊ RECEBE ════ -->
+<section class="recebe">
+  <div class="container">
+    <h2 class="sec-titulo">O Que Você <span>Recebe</span></h2>
+    <p class="sec-sub">Tudo o que você precisa para começar ainda hoje</p>
+    <div class="recebe-grid">
+      <div class="recebe-item">
+        <div class="recebe-icon">📘</div>
+        <div>
+          <h4>Protocolo SNIPER GLICO — Completo</h4>
+          <p>12 capítulos com estratégias práticas, tabelas, rotinas e plano alimentar completo de 7 dias.</p>
+        </div>
+      </div>
+      <div class="recebe-item">
+        <div class="recebe-icon">🗓️</div>
+        <div>
+          <div class="bonus-tag">Bônus</div>
+          <h4>Cardápio de 7 Dias Prontos</h4>
+          <p>Café da manhã, almoço e jantar de cada dia — detalhado, sem rodeios.</p>
+        </div>
+      </div>
+      <div class="recebe-item">
+        <div class="recebe-icon">✅</div>
+        <div>
+          <div class="bonus-tag">Bônus</div>
+          <h4>Checklist Diário Imprimível</h4>
+          <p>Seu guia visual para não sair do protocolo sem perceber. Cole na geladeira e marque todo dia.</p>
+        </div>
+      </div>
+      <div class="recebe-item">
+        <div class="recebe-icon">⚡</div>
+        <div>
+          <div class="bonus-tag">Bônus</div>
+          <h4>Guia de Emergência Glicêmica</h4>
+          <p>O que fazer AGORA quando a glicemia sobe. Passo a passo claro para retomar o controle.</p>
+        </div>
+      </div>
+      <div class="recebe-item">
+        <div class="recebe-icon">🛑</div>
+        <div>
+          <div class="bonus-tag">Bônus</div>
+          <h4>Protocolo Anti-Compulsão</h4>
+          <p>O protocolo de 5 minutos para neutralizar a vontade de doces no exato momento da crise.</p>
+        </div>
+      </div>
+      <div class="recebe-item">
+        <div class="recebe-icon">🔬</div>
+        <div>
+          <div class="bonus-tag">Bônus</div>
+          <h4>Aula Extra: Interpretando Exames</h4>
+          <p>Entenda seus números de glicemia, hemoglobina glicada e curva glicêmica sem depender de achismos.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ BENEFÍCIOS ════ -->
+<section class="beneficios">
+  <div class="container">
+    <h2 class="sec-titulo">O que <span>Muda</span> na Sua Vida</h2>
+    <div class="linha-verde"></div>
+    <div class="ben-grid">
+      <div class="ben-item"><span class="check">✓</span><p>Glicemia estável e previsível — sem sustos nos exames</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Mais energia durante o dia, sem picos e quedas</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Fim da compulsão por doces e carboidratos</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Sono mais profundo e restaurador</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Perda de peso natural pela estabilização da insulina</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Autonomia para entender e controlar seu próprio corpo</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Menos dependência cega de medicamentos</p></div>
+      <div class="ben-item"><span class="check">✓</span><p>Humor estável, mente clara, foco melhorado</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ DEPOIMENTOS ════ -->
+<section class="depos">
+  <div class="container">
+    <h2 class="sec-titulo">Quem Já <span>Aplicou</span> o Protocolo</h2>
+    <div class="linha-verde"></div>
+    <div class="depos-grid">
+      <div class="depo">
+        <div class="estrelas">★★★★★</div>
+        <p class="texto">"Minha glicemia em jejum estava em 148. Em 3 semanas seguindo o protocolo, caiu para 102. Não precisei mudar tudo de uma vez — fui aplicando passo a passo como o método ensina."</p>
+        <div class="autor">Maria S.</div>
+        <div class="local">Goiânia, GO</div>
+      </div>
+      <div class="depo">
+        <div class="estrelas">★★★★★</div>
+        <p class="texto">"Estava pré-diabético há 2 anos e nunca soube o que fazer de verdade. O SNIPER GLICO me deu um roteiro claro. A ordem dos alimentos mudou tudo pra mim — tão simples, tão eficaz."</p>
+        <div class="autor">João R.</div>
+        <div class="local">Brasília, DF</div>
+      </div>
+      <div class="depo">
+        <div class="estrelas">★★★★★</div>
+        <p class="texto">"O protocolo anti-compulsão é ouro. Tinha crises de fome por doces toda tarde. Aprendi a neutralizar em 5 minutos. Depois de 2 semanas, a vontade praticamente sumiu."</p>
+        <div class="autor">Ana Paula T.</div>
+        <div class="local">São Paulo, SP</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PARA QUEM É ════ -->
+<section class="para-quem">
+  <div class="container">
+    <h2 class="sec-titulo">Para Quem é o <span>SNIPER GLICO</span></h2>
+    <div class="linha-verde"></div>
+    <div class="pq-grid">
+      <div class="pq-item">Pessoas com pré-diabetes que querem reverter o quadro antes que piore</div>
+      <div class="pq-item">Diabéticos tipo 2 que querem complementar o tratamento com estratégias naturais</div>
+      <div class="pq-item">Quem quer emagrecer de forma sustentável controlando a insulina</div>
+      <div class="pq-item">Quem sofre com compulsão alimentar e fome emocional</div>
+      <div class="pq-item">Quem está cansado de dietas sem resultado e quer método de verdade</div>
+      <div class="pq-item">Qualquer pessoa que quer mais energia, foco e qualidade de vida</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ GARANTIA ════ -->
+<section class="garantia">
+  <div class="container">
+    <h2 class="sec-titulo">Sua <span>Garantia</span> Total</h2>
+    <div class="linha-verde"></div>
+    <div class="garantia-box">
+      <div class="ico">🛡️</div>
+      <h3>7 Dias de Garantia Incondicional</h3>
+      <p>Se por qualquer motivo você não ficar satisfeito com o Protocolo SNIPER GLICO nos primeiros 7 dias após a compra, basta solicitar o reembolso e devolvemos 100% do seu investimento. Sem perguntas. Sem burocracia. Risco zero para você.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PREÇO ════ -->
+<section class="preco-section">
+  <div class="container">
+    <h2 class="sec-titulo">Invista na Sua <span>Saúde</span> Hoje</h2>
+    <div class="linha-verde"></div>
+    <div class="preco-box">
+      <p class="de">De R$ 97,00</p>
+      <p class="por">Por apenas</p>
+      <div>
+        <span class="moeda">R$</span>
+        <span class="valor"> 27</span>
+        <span class="centavos">,00</span>
+      </div>
+      <p class="parcel">Ou 3x de R$ 9,90 sem juros</p>
+      <a href="https://pay.hotmart.com/V106070549S" class="cta-btn" style="margin-top: 28px; max-width: 100%;">
+        ✅ GARANTIR MEU ACESSO AGORA
+      </a>
+      <div class="selos">
+        <div class="selo"><span>🔒</span> Compra Segura</div>
+        <div class="selo"><span>⚡</span> Acesso Imediato</div>
+        <div class="selo"><span>📱</span> Qualquer Dispositivo</div>
+        <div class="selo"><span>🛡️</span> 7 Dias de Garantia</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ FAQ ════ -->
+<section class="faq">
+  <div class="container">
+    <h2 class="sec-titulo">Perguntas <span>Frequentes</span></h2>
+    <div class="linha-verde"></div>
+    <div class="faq-item">
+      <h4>Preciso ter diabetes para usar o protocolo?</h4>
+      <p>Não. O protocolo é indicado para pessoas com pré-diabetes, diabéticos tipo 2, e qualquer pessoa que queira controlar melhor sua glicemia, perder peso ou ter mais energia. Quanto mais cedo você aplicar, melhores os resultados.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Preciso parar os meus medicamentos?</h4>
+      <p>Absolutamente não. O Protocolo SNIPER GLICO é um complemento — não substitui nenhum tratamento médico. Sempre siga as orientações do seu médico. Muitas pessoas que aplicam o método têm seus medicamentos revisados pelo médico ao longo do tempo, mas isso é uma decisão médica.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Em quanto tempo vejo resultados?</h4>
+      <p>Muitas pessoas relatam melhora nos números em 1 a 2 semanas de aplicação consistente. Resultados mais expressivos geralmente aparecem em 3 a 4 semanas. O protocolo é projetado para ser sustentável a longo prazo.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Como recebo o material após a compra?</h4>
+      <p>O acesso é imediato. Logo após a confirmação do pagamento, você recebe um e-mail com o link para acessar todos os materiais. Funciona em celular, tablet e computador.</p>
+    </div>
+    <div class="faq-item">
+      <h4>E se eu não gostar?</h4>
+      <p>Você tem 7 dias de garantia incondicional. Se não ficar satisfeito, devolvemos 100% do valor. Sem questionamentos.</p>
+    </div>
+    <div class="faq-item">
+      <h4>Precisa de equipamento especial?</h4>
+      <p>Não. O protocolo pode ser aplicado mesmo sem glicosímetro. Se você tem um, ótimo — o material ensina a usá-lo ao máximo. Se não tem, todas as estratégias alimentares e de rotina funcionam de forma independente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ════ CTA FINAL ════ -->
+<section class="cta-final">
+  <div class="container">
+    <h2>A Crise Passa.<br/>O Controle Fica.</h2>
+    <p>Não é sobre perfeição. É sobre ter um método. Comece hoje e veja seus números mudarem.</p>
+    <a href="https://pay.hotmart.com/V106070549S" class="cta-btn grande">
+      🎯 QUERO O PROTOCOLO SNIPER GLICO
+    </a>
+    <p style="margin-top: 20px; color: rgba(14,42,56,0.7); font-size: 14px;">
+      🔒 Compra 100% Segura pela Hotmart · ⚡ Acesso Imediato · 🛡️ 7 Dias de Garantia
+    </p>
+  </div>
+</section>
+
+<!-- ════ RODAPÉ ════ -->
+<footer>
+  <p>© 2025 Protocolo SNIPER GLICO — Todos os direitos reservados</p>
+  <p style="margin-top: 8px;">
+    <a href="#">Termos de Uso</a> &nbsp;|&nbsp;
+    <a href="#">Política de Privacidade</a> &nbsp;|&nbsp;
+    <a href="#">Contato</a>
+  </p>
+  <p style="margin-top: 12px; font-size: 11px; max-width: 600px; margin-left: auto; margin-right: auto;">
+    Este material é educativo e não substitui acompanhamento médico profissional. 
+    Os resultados podem variar de acordo com a aplicação individual. 
+    Sempre consulte seu médico antes de iniciar qualquer protocolo de saúde.
+  </p>
+</footer>
+
+<!-- STICKY CTA MOBILE -->
+<div class="sticky-cta">
+  <a href="https://pay.hotmart.com/V106070549S">🎯 QUERO O PROTOCOLO — R$ 27,00</a>
+</div>
+
+</body>
+</html>
